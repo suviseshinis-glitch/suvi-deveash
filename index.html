@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Love Streak❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      background: #0f0f0f;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 60px;
+    }
+    .card {
+      background: #1e1e1e;
+      width: 300px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 12px;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      margin-top: 10px;
+    }
+    button {
+      font-size: 30px;
+      margin-top: 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>❤️ Love Streak</h2>
+    <h1 id="streak">0</h1>
+
+    <input id="code" placeholder="Enter partner code">
+    <br>
+    <button id="heart">❤️</button>
+  </div>
+
+  <!-- 🔥 FIREBASE REALTIME DATABASE CODE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue, get, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // 🔹 YOUR FIREBASE CONFIG (suvi-dev)
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0PrEAta-ZWrLys4KkqcaG_w7Di81LNWU",
+      authDomain: "suvi-dev.firebaseapp.com",
+      databaseURL: "https://suvi-dev-default-rtdb.firebaseio.com",
+      projectId: "suvi-dev",
+      storageBucket: "suvi-dev.appspot.com",
+      messagingSenderId: "1031518681564",
+      appId: "1:1031518681564:web:61029c3f57a57f59eb3719"
+    };
+
+    // 🔹 INIT
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const streakRef = ref(db, "streak");
+    const partnerRef = ref(db, "partnercode");
+
+    // 🔁 REAL-TIME LISTENER
+    onValue(streakRef, (snapshot) => {
+      document.getElementById("streak").innerText = snapshot.val() ?? 0;
+    });
+
+    // ❤️ HEART BUTTON CLICK
+    document.getElementById("heart").onclick = async () => {
+      const inputCode = document.getElementById("code").value;
+
+      const partnerSnap = await get(partnerRef);
+      const realCode = partnerSnap.val();
+
+      if (inputCode === realCode) {
+        const streakSnap = await get(streakRef);
+        const current = streakSnap.val() || 0;
+        set(streakRef, current + 1);
+      } else {
+        alert("Wrong partner code ❌");
+      }
+    };
+  </script>
+
+</body>
+</html>
